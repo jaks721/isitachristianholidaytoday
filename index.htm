@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Is it a Christian Holiday Today?</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            text-align: center;
+            transition: background-color 0.5s, color 0.5s;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 15vw;
+            margin: 0;
+            font-weight: bold;
+        }
+        p {
+            font-size: 2vw;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+        #countdown {
+            margin-top: 40px;
+            font-size: 1.5vw;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+        .clickable-holiday {
+            cursor: pointer;
+            border-bottom: 2px dotted currentColor;
+            transition: opacity 0.2s;
+        }
+        .clickable-holiday:hover {
+            opacity: 0.7;
+        }
+        #description-box {
+            display: none;
+            margin-top: 25px;
+            max-width: 600px;
+            font-size: 1.2vw;
+            padding: 15px;
+            border: 1px solid currentColor;
+            border-radius: 8px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        .donation-link {
+            position: fixed;
+            bottom: 20px;
+            font-size: 16px;
+            color: inherit;
+            text-decoration: none;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+        .donation-link:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+        @media (max-width: 600px) {
+            p { font-size: 5vw; }
+            #countdown { font-size: 4vw; margin-top: 30px; }
+            #description-box { font-size: 4vw; width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <h1 id="answer">NO.</h1>
+    <p id="subtext"></p>
+    <div id="countdown">
+        <span id="countdown-time"></span> until <span id="countdown-name" class="clickable-holiday"></span>
+    </div>
+    <div id="description-box"></div>
+
+    <a href="YOUR_BUY_ME_A_COFFEE_LINK_HERE" target="_blank" class="donation-link">
+        Buy me a coffee
+    </a>
+
+    <script>
+        function getEaster(year) {
+            const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+            const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4), k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31);
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(year, month - 1, day);
+        }
+
+        function addDays(date, days) {
+            const result = new Date(date);
+            result.setDate(result.getDate() + days);
+            return result;
+        }
+
+        function getHolidaysForYear(year) {
+            const easter = getEaster(year);
+            const holidays = [
+                { name: "Solemnity of Mary, Mother of God", date: new Date(year, 0, 1), desc: "Celebrates Mary's motherhood of Jesus." },
+                { name: "Epiphany", date: new Date(year, 0, 6), desc: "Celebrates the visit of the Magi (Wise Men) to the Christ Child and the revelation of God incarnate as Jesus." },
+                { name: "Candlemas (Presentation of Jesus)", date: new Date(year, 1, 2), desc: "Commemorates the presentation of the child Jesus in the Temple." },
+                { name: "St. Valentine's Day", date: new Date(year, 1, 14), desc: "Feast day of Saint Valentine, a 3rd-century Christian martyr." },
+                { name: "St. Patrick's Day", date: new Date(year, 2, 17), desc: "Feast day of Saint Patrick, the patron saint of Ireland." },
+                { name: "St. Joseph's Day", date: new Date(year, 2, 19), desc: "Principal feast day of Saint Joseph, husband of the Virgin Mary." },
+                { name: "Feast of the Annunciation", date: new Date(year, 2, 25), desc: "Commemorates the visit of the angel Gabriel to the Virgin Mary, announcing she would be the mother of Jesus." },
+                { name: "St. George's Day", date: new Date(year, 3, 23), desc: "Feast day of Saint George, patron saint of England." },
+                { name: "Nativity of St. John the Baptist", date: new Date(year, 5, 24), desc: "Celebrates the birth of John the Baptist." },
+                { name: "Feast of Saints Peter and Paul", date: new Date(year, 5, 29), desc: "Commemorates the martyrdom of the apostles Peter and Paul in Rome." },
+                { name: "St. Mary Magdalene", date: new Date(year, 6, 22), desc: "Feast day of Mary Magdalene, a devoted follower of Jesus." },
+                { name: "St. James the Great", date: new Date(year, 6, 25), desc: "Feast day of Saint James, one of the Twelve Apostles." },
+                { name: "Transfiguration of Jesus", date: new Date(year, 7, 6), desc: "Commemorates the transfiguration of Jesus on Mount Tabor." },
+                { name: "Assumption of Mary", date: new Date(year, 7, 15), desc: "Celebrates the Christian belief that the Virgin Mary was taken up body and soul into heavenly glory at the end of her earthly life." },
+                { name: "Nativity of Mary", date: new Date(year, 8, 8), desc: "Celebrates the birth of the Virgin Mary." },
+                { name: "Holy Cross Day", date: new Date(year, 8, 14), desc: "Celebrates the cross as the instrument of salvation." },
+                { name: "Michaelmas", date: new Date(year, 8, 29), desc: "Feast of Saint Michael and All Angels." },
+                { name: "St. Francis of Assisi", date: new Date(year, 9, 4), desc: "Feast day of St. Francis, patron saint of animals and the environment." },
+                { name: "All Hallows' Eve", date: new Date(year, 9, 31), desc: "The vigil of All Saints' Day, focusing on the dead, including saints and martyrs." },
+                { name: "All Saints' Day", date: new Date(year, 10, 1), desc: "A solemnity celebrated in honor of all the saints of the church, known and unknown." },
+                { name: "All Souls' Day", date: new Date(year, 10, 2), desc: "A day of prayer and remembrance for the souls of the faithful departed." },
+                { name: "St. Andrew's Day", date: new Date(year, 10, 30), desc: "Feast day of Saint Andrew the Apostle, patron saint of Scotland." },
+                { name: "St. Nicholas Day", date: new Date(year, 11, 6), desc: "Feast day of Saint Nicholas, known for his secret gift-giving." },
+                { name: "Feast of the Immaculate Conception", date: new Date(year, 11, 8), desc: "Celebrates the belief that the Virgin Mary was free from original sin from the very moment of her conception." },
+                { name: "Our Lady of Guadalupe", date: new Date(year, 11, 12), desc: "Commemorates the Marian apparition in Mexico." },
+                { name: "Christmas Eve", date: new Date(year, 11, 24), desc: "The evening before the birth of Jesus Christ." },
+                { name: "Christmas Day", date: new Date(year, 11, 25), desc: "Commemorates the birth of Jesus Christ in Bethlehem." },
+                { name: "St. Stephen's Day", date: new Date(year, 11, 26), desc: "Feast of Saint Stephen, the first Christian martyr." },
+                { name: "Holy Innocents' Day", date: new Date(year, 11, 28), desc: "Commemorates the execution of the male children in Bethlehem by King Herod." },
+                { name: "Shrove Tuesday (Mardi Gras)", date: addDays(easter, -47), desc: "The day before Ash Wednesday, traditionally a time of feasting before Lent." },
+                { name: "Ash Wednesday", date: addDays(easter, -46), desc: "Marks the first day of Lent, a 40-day season of fasting and prayer, characterized by the placement of ashes on the forehead." },
+                { name: "Palm Sunday", date: addDays(easter, -7), desc: "Commemorates Jesus' triumphal entry into Jerusalem, marking the beginning of Holy Week." },
+                { name: "Maundy Thursday", date: addDays(easter, -3), desc: "Commemorates the Maundy (Washing of the Feet) and Last Supper of Jesus Christ with the Apostles." },
+                { name: "Good Friday", date: addDays(easter, -2), desc: "Commemorates the crucifixion of Jesus and his death at Calvary." },
+                { name: "Holy Saturday", date: addDays(easter, -1), desc: "Commemorates the day that Jesus Christ's body lay in the tomb." },
+                { name: "Easter Sunday", date: easter, desc: "The most important Christian holiday, celebrating the resurrection of Jesus from the dead." },
+                { name: "Divine Mercy Sunday", date: addDays(easter, 7), desc: "Celebrates the Divine Mercy of Jesus Christ, observed on the Octave of Easter." },
+                { name: "Ascension Day", date: addDays(easter, 39), desc: "Commemorates the Christian belief of the bodily Ascension of Jesus into heaven, 40 days after Easter." },
+                { name: "Pentecost", date: addDays(easter, 49), desc: "Commemorates the descent of the Holy Spirit upon the Apostles and followers of Jesus Christ, 50 days after Easter." },
+                { name: "Trinity Sunday", date: addDays(easter, 56), desc: "Celebrates the Christian doctrine of the Trinity: the Father, Son, and Holy Spirit." },
+                { name: "Corpus Christi", date: addDays(easter, 60), desc: "Celebrates the Real Presence of the body and blood of Jesus Christ in the Eucharist." }
+            ];
+            return holidays.sort((a, b) => a.date - b.date);
+        }
+
+        window.showDescription = function(desc) {
+            const box = document.getElementById("description-box");
+            box.innerText = desc;
+            box.style.display = "block";
+        };
+
+        function init() {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()); 
+            const currentYear = today.getFullYear();
+            
+            const holidaysThisYear = getHolidaysForYear(currentYear);
+            
+            const easter = getEaster(currentYear);
+            const ashWednesday = addDays(easter, -46);
+            const pentecost = addDays(easter, 49);
+
+            let bgColor = "#2E8B57"; 
+            let textColor = "#FFFFFF";
+
+            if (today >= ashWednesday && today < easter) {
+                bgColor = "#663399"; 
+            } else if (today >= easter && today <= pentecost) {
+                bgColor = "#FFD700"; 
+                textColor = "#000000";
+            } else if (today.getMonth() === 11 && today.getDate() <= 24) {
+                bgColor = "#663399"; 
+            } else if ((today.getMonth() === 11 && today.getDate() >= 25) || (today.getMonth() === 0 && today.getDate() <= 6)) {
+                bgColor = "#FFFFFF"; 
+                textColor = "#000000";
+            }
+
+            document.body.style.backgroundColor = bgColor;
+            document.body.style.color = textColor;
+
+            const todaysHoliday = holidaysThisYear.find(h => h.date.getTime() === today.getTime());
+            
+            if (todaysHoliday) {
+                document.getElementById("answer").innerText = "YES.";
+                document.getElementById("subtext").innerHTML = `Today is <span class="clickable-holiday" onclick="showDescription('${todaysHoliday.desc.replace(/'/g, "\\'")}')">${todaysHoliday.name}</span>.`;
+            }
+
+            let nextHoliday = holidaysThisYear.find(h => h.date > today);
+            if (!nextHoliday) {
+                const holidaysNextYear = getHolidaysForYear(currentYear + 1);
+                nextHoliday = holidaysNextYear[0];
+            }
+
+            const countdownNameEl = document.getElementById("countdown-name");
+            countdownNameEl.innerText = nextHoliday.name;
+            countdownNameEl.setAttribute("onclick", `showDescription('${nextHoliday.desc.replace(/'/g, "\\'")}')`);
+
+            function updateTimer() {
+                const currentTime = new Date();
+                const diff = nextHoliday.date - currentTime;
+                
+                if (diff <= 0) {
+                    location.reload(); 
+                    return;
+                }
+
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const m = Math.floor((diff / 1000 / 60) % 60);
+                const s = Math.floor((diff / 1000) % 60);
+
+                document.getElementById("countdown-time").innerText = 
+                    `${d}d ${h}h ${m}m ${s}s`;
+            }
+
+            setInterval(updateTimer, 1000);
+            updateTimer(); 
+        }
+
+        init();
+    </script>
+</body>
+</html>
